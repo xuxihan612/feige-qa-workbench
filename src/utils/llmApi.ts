@@ -222,19 +222,65 @@ export function getLlmErrorMessage(error: unknown): string {
   return '发生了未知错误，请稍后再试。';
 }
 
-function chatCompletionsUrl(baseUrl: string): string {
-  const normalized = baseUrl.trim().replace(/\/+$/, '');
-  if (/\/chat\/completions$/i.test(normalized)) return normalized;
-  return `${normalized}/chat/completions`;
-}
-
-function modelsListUrl(baseUrl: string): string {
-  const normalized = baseUrl
+function normalizeApiRoot(baseUrl: string): string {
+  const trimmed = baseUrl
     .trim()
     .replace(/\/+$/, '')
     .replace(/\/chat\/completions$/i, '')
     .replace(/\/models$/i, '');
-  return `${normalized}/models`;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.pathname === '' || parsed.pathname === '/') {
+      return `${trimmed}/v1`;
+    }
+  } catch {
+    // 非标准 URL 保持原样
+  }
+  return trimmed;
+}
+
+function chatCompletionsUrl(baseUrl: string): string {
+  const trimmed = baseUrl.trim().replace(/\/+$/, '');
+  if (/\/chat\/completions$/i.test(trimmed)) return trimmed;
+  return `${normalizeApiRoot(trimmed)}/chat/completions`;
+}
+
+function modelsListUrl(baseUrl: string): string {
+  const trimmed = baseUrl.trim().replace(/\/+$/, '');
+  if (/\/models$/i.test(trimmed)) return trimmed;
+  return `${normalizeApiRoot(trimmed)}/models`;
+}
+
+async function fetchWithProxyFallback(
+  targetUrl: string,
+  init: {
+    method: 'GET' | 'POST';
+    headers: Record<string, string>;
+    body?: string;
+    signal: AbortSignal;
+  },
+): Promise<Response> {
+  try {
+    return await fetch(targetUrl, init);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error;
+    }
+    if (import.meta.env.DEV) {
+      return fetch('/__llm_proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: targetUrl,
+          method: init.method,
+          headers: init.headers,
+          body: init.body,
+        }),
+        signal: init.signal,
+      });
+    }
+    throw error;
+  }
 }
 
 function extractModelIds(payload: unknown): string[] {
@@ -288,7 +334,7 @@ export async function fetchAvailableModels(
     if (config.apiKey.trim().length > 0) {
       headers.Authorization = `Bearer ${config.apiKey.trim()}`;
     }
-    const response = await fetch(modelsListUrl(config.baseUrl), {
+    const response = await fetchWithProxyFallback(modelsListUrl(config.baseUrl), {
       method: 'GET',
       headers,
       signal: controller.signal,
@@ -316,7 +362,7 @@ export async function fetchAvailableModels(
       throw new LlmApiError('拉取模型列表超时，请检查网络或接口地址。');
     }
     throw new LlmApiError(
-      '无法直接连接该接口拉取模型列表（可能是网络不通或浏览器访问受限）。',
+      '该接口未开启浏览器直接访问权限（被浏览器拦截）。可改用支持直连的官方接口，或在本地运行模式下通过内置转发使用。',
     );
   } finally {
     window.clearTimeout(timer);
@@ -404,7 +450,7 @@ async function requestChatCompletion(
       headers.Authorization = `Bearer ${config.apiKey.trim()}`;
     }
 
-    const response = await fetch(chatCompletionsUrl(config.baseUrl), {
+    const response = await fetchWithProxyFallback(chatCompletionsUrl(config.baseUrl), {
       method: 'POST',
       headers,
       body: JSON.stringify({
