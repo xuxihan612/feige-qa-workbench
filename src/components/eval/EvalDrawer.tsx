@@ -236,7 +236,7 @@ export function EvalDrawer({
             {item.dialogue.map((turn) => (
               <div key={turn.id} className={`dialogue__turn dialogue__turn--${turn.role}`}>
                 <span className="dialogue__role">
-                  {turn.role === 'merchant' ? '买家' : '客服'}
+                  {turn.role === 'merchant' ? '商家' : 'AI 客服'}
                 </span>
                 <p className="dialogue__bubble">{turn.content}</p>
               </div>

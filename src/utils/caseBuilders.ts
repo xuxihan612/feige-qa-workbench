@@ -23,7 +23,7 @@ export interface DialogueExample {
 
 export function formatDialogue(turns: DialogueTurn[]): string {
   return turns
-    .map((turn) => `${turn.role === 'merchant' ? '买家' : '客服'}：${turn.content}`)
+    .map((turn) => `${turn.role === 'merchant' ? '商家' : 'AI 客服'}：${turn.content}`)
     .join('\n');
 }
 

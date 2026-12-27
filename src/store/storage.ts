@@ -1,9 +1,10 @@
 import type { PersistedAppState, StorageEnvelope } from '../types/store';
 
-export const STORAGE_KEY = 'feige-eval-vob-console:state:v4_1';
+export const STORAGE_KEY = 'feige-eval-vob-console:state:v5_b2b';
 export const SCHEMA_VERSION = 4;
 
 const LEGACY_KEYS = [
+  'feige-eval-vob-console:state:v4_1',
   'feige-eval-vob-console:state:v4',
   'feige-eval-vob-console:state:v3',
   'feige-eval-vob-console:state:v2',
