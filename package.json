@@ -1,0 +1,26 @@
+{
+  "name": "feige-eval-vob-console",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "飞鸽质检台：Notion / 飞书多维表格 × 纸墨高对比风的 AI 沟通质量评测与商家原声工作台",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^6.0.0",
+    "@fontsource/noto-sans-sc": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

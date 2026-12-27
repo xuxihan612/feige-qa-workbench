@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.kiro/
+SPEC.md
+SPEC_V2.md
+SPEC_V3.md
+tsconfig.tsbuildinfo
+*.log
+.DS_Store
