@@ -266,8 +266,9 @@ async function fetchWithProxyFallback(
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error;
     }
-    if (import.meta.env.DEV) {
-      return fetch('/__llm_proxy', {
+    const proxyEndpoint = import.meta.env.DEV ? '/__llm_proxy' : '/api/llm-proxy';
+    try {
+      const proxyRes = await fetch(proxyEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -278,6 +279,11 @@ async function fetchWithProxyFallback(
         }),
         signal: init.signal,
       });
+      if (proxyRes.status !== 404 && proxyRes.status !== 405) {
+        return proxyRes;
+      }
+    } catch {
+      // 无可用服务端转发时回落原始跨域提示
     }
     throw error;
   }
